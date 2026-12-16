@@ -1,0 +1,60 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.js';
+import {createImagePixelation} from '../image-pixelation.js';
+
+test('hover and proximity share exactly one mosaic function, with independent controls and no second grid or cutout mask',()=>{
+  const descriptors=['matchMedia','innerHeight'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+  try{
+    globalThis.matchMedia=query=>({matches:!query.includes('prefers-reduced-motion')});globalThis.innerHeight=1080;
+    const camera=new THREE.PerspectiveCamera(50,16/9,.1,10000);camera.updateMatrixWorld();
+    const material=new THREE.MeshBasicMaterial(),mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);mesh.position.z=-500;
+    const tile={id:0,mesh,material,aspect:16/9,width:200,proximity:{pixel:.45}};
+    const effect=createImagePixelation({THREE});effect.attach(tile);
+    const shader={uniforms:{},fragmentShader:'#include <map_fragment>',vertexShader:''};material.onBeforeCompile(shader);
+    assert.equal((shader.fragmentShader.match(/vec2 mosaicCell\(/g)||[]).length,1);
+    assert.ok(shader.fragmentShader.includes('mosaicCell(source,uHoverPixelation,uMosaicMouse,uMosaicPos)'));
+    assert.ok(shader.fragmentShader.includes('mosaicCell(source,uProximityPixelation,uProximityMouse,uProximityPos)'));
+    assert.ok(shader.fragmentShader.includes('14.0*sqrt(aspect),12.0/sqrt(aspect)'));
+    assert.ok(!shader.fragmentShader.includes('uNearCells'));assert.ok(!shader.fragmentShader.includes('float chip'));
+    assert.ok(!shader.fragmentShader.includes('characterAccent'));
+    assert.equal(shader.uniforms.uCharacterAccent,undefined);
+    const packedMaterial=new THREE.MeshBasicMaterial();
+    effect.attach({...tile,id:'about-character',character:true,material:packedMaterial,packedAlpha:true});
+    const packed={uniforms:{},fragmentShader:'#include <map_fragment>',vertexShader:''};packedMaterial.onBeforeCompile(packed);
+    assert.ok(packed.fragmentShader.includes('vec2(mosaicSample.x*.5,mosaicSample.y)'));
+    assert.ok(packed.fragmentShader.includes('vec2(.5+mosaicSample.x*.5,mosaicSample.y)'));
+    assert.ok(packed.fragmentShader.includes('texelColor.rgb=characterAccent(texelColor.rgb,characterHoverMix)'));
+    assert.ok(packed.fragmentShader.includes('mosaicCell(vUv,uHoverPixelation,uMosaicMouse,uMosaicPos)*uMosaicSize'));
+    assert.ok(packed.fragmentShader.includes('texelColor=mapTexelToLinear(texelColor)'));
+    const target=new THREE.Color('#397BFF').convertSRGBToLinear();
+    assert.deepEqual(packed.uniforms.uCharacterAccent.value.toArray(),target.toArray());
+    assert.equal(shader.uniforms.uCharacterHoverMix,undefined);
+    assert.deepEqual(packed.uniforms.uCharacterHoverAccent.value.toArray(),new THREE.Color('#7627C4').convertSRGBToLinear().toArray());
+    effect.move(0,0,{pointerType:'mouse',target:{closest:()=>null}});effect.enter(tile,100,camera);effect.update(100,camera);
+    const u=shader.uniforms;
+    assert.equal(u.uHoverPixelation.value,.45);assert.equal(u.uProximityPixelation.value,.45);
+    assert.deepEqual(u.uMosaicMouse.value.toArray(),u.uProximityMouse.value.toArray());
+    assert.deepEqual(u.uMosaicPos.value.toArray(),u.uProximityPos.value.toArray());
+    tile.proximity.pixel=.7;effect.update(200,camera);
+    assert.ok(u.uHoverPixelation.value<.45);assert.equal(u.uProximityPixelation.value,.7);assert.equal(effect.snapshot()[0].started,100);
+    effect.update(2700,camera);assert.equal(u.uHoverPixelation.value,0);assert.equal(u.uProximityPixelation.value,.7);
+    tile.proximity.pixel=0;effect.update(2800,camera);assert.equal(effect.snapshot().length,0);
+    const character={...tile,id:'hover-character',character:true,material:new THREE.MeshBasicMaterial(),proximity:{pixel:0}};
+    effect.attach(character);
+    const characterShader={uniforms:{},fragmentShader:'#include <map_fragment>',vertexShader:''};
+    character.material.onBeforeCompile(characterShader);
+    assert.equal(characterShader.uniforms.uCharacterHoverMix,undefined);
+    effect.enter(character,3000,camera);effect.update(3000,camera);
+    const hover=characterShader.uniforms.uHoverPixelation;
+    const initial=hover.value;
+    // Color uses this exact decaying field; moving away cannot restart it.
+    effect.move(.9,.9,{pointerType:'mouse',target:{closest:()=>null}});
+    effect.update(3300,camera);assert.ok(hover.value<initial&&hover.value>0);
+    effect.update(5000,camera);assert.ok(hover.value<.004);
+    effect.update(5499,camera);assert.ok(hover.value<.002);
+    effect.update(5500,camera);assert.equal(characterShader.uniforms.uHoverPixelation.value,0);
+    effect.update(6500,camera);assert.equal(hover.value,0);
+    character.proximity.pixel=.8;effect.update(6600,camera);assert.equal(hover.value,0);
+  }finally{for(const [key,descriptor] of descriptors){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
+});

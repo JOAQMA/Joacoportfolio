@@ -1,0 +1,16 @@
+/dist/
+/node_modules/
+/.index-preview-profile/
+/.vercel/
+/.env
+/.env.*
+!.env.example
+# Local media backups and optimization experiments are not deployment sources.
+/*.mp4
+/joaqo-2/assets/projects/*.mp4
+/joaqo-2/evidence/
+/joaqo-2/optimized-previews/*
+!/joaqo-2/optimized-previews/review-v2/
+/joaqo-2/optimized-previews/review-v2/*
+!/joaqo-2/optimized-previews/review-v2/*.mp4
+/.pages-release/

@@ -1,0 +1,30 @@
+/* Color-only overrides leave the approved typography/layout untouched. JS
+   theme.js is the primary setting; this fallback avoids a pale first paint. */
+:root{--joaqo-accent:#397BFF;--joaqo-interface:#397BFF;--joaqo-secondary:#7627C4;--joaqo-tertiary:#2B4C5E;--ink:var(--joaqo-interface);--muted:var(--joaqo-interface)}
+.languages>span,#project-title,#project-description,#video-error{color:var(--joaqo-interface)}
+#contact h2,.brand{color:var(--joaqo-accent)}
+.languages button[aria-pressed=true]{border-bottom-color:var(--joaqo-secondary)}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline-color:var(--joaqo-secondary)}
+.brand{text-shadow:0 0 16px color-mix(in srgb,var(--joaqo-accent) 12%,transparent)}
+#project-video{accent-color:var(--joaqo-secondary)}
+#project-title,#project-description,#video-error{pointer-events:auto}
+#interface button:active,#interface a:active,#contact a:active{color:var(--joaqo-secondary)}
+#cursor svg{stroke:var(--joaqo-interface)}
+#cursor.detail{border-color:var(--joaqo-interface)}
+.socials{width:8.55em;justify-content:space-between}
+.social-icon{width:18px;height:24px;flex:none;justify-content:center;transition:opacity 140ms ease}
+.social-icon svg{display:block;width:18px;height:18px}
+:where(a,button,[role=button]):has(svg) svg{color:var(--joaqo-interface);transition:color 140ms ease}
+:where(a,button,[role=button]):is(:hover,:focus-visible,[data-morphing=true],:has([data-morphing=true])) svg{color:var(--joaqo-secondary)}
+.social-icon:hover,.social-icon:focus-visible{opacity:.8}
+.social-icon[aria-disabled=true]:hover{opacity:.55}
+#interface .brand-group{flex-direction:row;align-items:center;gap:22px}
+.brand-group .socials{width:auto;gap:18px;align-items:center}
+#interface .info-group{flex-direction:row;align-items:center;gap:22px}
+#interface{align-items:center}
+body.image-hover #scene{cursor:auto}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){body,body *,body.image-hover #scene{cursor:url('./assets/cursor-interface-blue.cur') 8 0,auto!important}}
+@media(max-width:600px){#interface .brand-group{gap:16px}.brand-group .socials{gap:14px}#interface .info-group{gap:14px}}
+@media(max-width:360px){#interface{left:14px;right:14px;gap:8px}#interface .brand-group{gap:8px}.brand-group .socials{gap:8px}#interface .info-group{gap:8px}.info-group .languages{gap:8px}}
+@media(prefers-reduced-motion:reduce){.social-icon{transition:none}}
+@media(prefers-reduced-motion:reduce){:where(a,button,[role=button]):has(svg) svg{transition:none}}

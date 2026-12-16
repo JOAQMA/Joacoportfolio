@@ -1,0 +1,15 @@
+#about-spatial{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden;color:var(--joaqo-interface)}
+.about-passage{position:absolute;left:0;top:0;margin:0;padding:40px 73px;box-sizing:border-box;text-align:center;font:400 76px/108px Sora,sans-serif;transform-origin:0 0;visibility:hidden;white-space:normal;pointer-events:auto;touch-action:none}
+.about-word,.about-glyph,.about-face{pointer-events:none}
+.about-word{display:inline-block;white-space:nowrap;vertical-align:top}
+.about-glyph{position:relative;display:inline-block;height:108px;vertical-align:top}
+.about-face{position:absolute;left:50%;top:0;display:block;width:max-content;height:108px;transform:translateX(-50%);white-space:pre}
+.text-wave .morph-glyph{height:var(--wave-line-height);vertical-align:top}
+.text-wave-word{display:inline-block;white-space:nowrap;vertical-align:top}
+.nav-separator{opacity:.6;pointer-events:none}
+#interface .info-group{gap:16px}
+/* Keep the additional navigation item reachable on narrow screens. */
+@media(max-width:650px){#interface{align-items:flex-start;gap:12px;flex-wrap:wrap}#interface .info-group{margin-left:auto;gap:10px}}
+@media(max-width:440px){#interface .brand-group{gap:10px}.brand-group .socials{gap:10px}#interface .info-group{gap:8px;flex-wrap:nowrap}.nav-separator{font-size:10px}#interface{row-gap:14px}}
+@media(prefers-reduced-motion:reduce){#about-spatial{display:none}}
+body.clean-gallery #about-spatial{visibility:hidden}

@@ -1,0 +1,10 @@
+{
+  "name": "joaqo-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "node joaqo-2/tools/build-production.mjs",
+    "preview": "node joaqo-2/tools/preview-production.mjs",
+    "test": "node --test joaqo-2/tools/*.test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
